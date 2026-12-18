@@ -6,6 +6,7 @@ import { ipcMain, dialog, BrowserWindow } from 'electron';
 import { registerPPTHandler } from './pptHandler';
 import { fetchVerses } from '../utils/parseVerse';
 import { generatePPT } from '../utils/generatePPT';
+import { createSlideDeck } from '../utils/slideDeck';
 
 // Electron 모듈 모의 (Mock)
 vi.mock('electron', () => ({
@@ -27,6 +28,11 @@ vi.mock('pptxgenjs', () => ({
     writeFile = vi.fn().mockResolvedValue(undefined);
   },
 }));
+
+vi.mock('../utils/slideDeck', () => ({ createSlideDeck: vi.fn(() => ({
+  writeFile: vi.fn().mockResolvedValue(undefined),
+})) }));
+vi.mock('../utils/addBibleSlide', () => ({ addBibleSlide: vi.fn() }));
 
 // 유틸리티 함수 모의
 vi.mock('../utils/generatePPT', () => ({
@@ -58,6 +64,7 @@ describe('PPT 생성 핸들러 (PPT Handler)', () => {
     textSize: 20,
     letterSpacing: 0,
     lineHeight: 1.5,
+    format: 'legacy',
   };
 
   beforeEach(() => {
@@ -93,6 +100,13 @@ describe('PPT 생성 핸들러 (PPT Handler)', () => {
     expect(generatePPT).toHaveBeenCalled();
     expect(dialog.showSaveDialog).toHaveBeenCalled();
     expect(result).toEqual({ success: true, message: '파일이 C:/Users/Test/Desktop/BibleSlide_Test.pptx에 저장되었습니다.' });
+  });
+
+  it.each(['개역개정', '개역한글', '새번역', 'KJV', 'NIV'])('비율을 생략한 %s 내보내기는 24:9를 사용한다', async bibleVersion => {
+    (fetchVerses as Mock).mockReturnValue(['Bible:요한복음:John:3:16:내용']);
+    (dialog.showSaveDialog as Mock).mockResolvedValue({ canceled: true });
+    await handler({}, { ...mockData, bibleVersion, format: undefined });
+    expect(createSlideDeck).toHaveBeenCalledWith('led');
   });
 
   it('KJV/NIV 등 영어 성경 요청 시 영문 제목으로 PPT를 생성해야 한다', async () => {

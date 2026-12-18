@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Check, ChevronDown, Pipette } from 'lucide-react';
 import { hexColor } from '../../shared/lyrics';
 
@@ -13,10 +13,34 @@ export default function SlideColorPicker({ label, value, onChange }: {
   onChange: (value: string) => void;
 }) {
   const [draft, setDraft] = useState<string>();
+  const pickerRef = useRef<HTMLDetailsElement>(null);
+  const summaryRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    function dismissOutside(event: PointerEvent) {
+      const picker = pickerRef.current;
+      if (picker?.open && event.target instanceof Node && !picker.contains(event.target)) {
+        picker.open = false;
+      }
+    }
+    function dismissOnEscape(event: KeyboardEvent) {
+      const picker = pickerRef.current;
+      if (event.key !== 'Escape' || !picker?.open) return;
+      const restoreFocus = picker.contains(document.activeElement);
+      picker.open = false;
+      if (restoreFocus) summaryRef.current?.focus();
+    }
+    document.addEventListener('pointerdown', dismissOutside, true);
+    document.addEventListener('keydown', dismissOnEscape);
+    return () => {
+      document.removeEventListener('pointerdown', dismissOutside, true);
+      document.removeEventListener('keydown', dismissOnEscape);
+    };
+  }, []);
 
   return (
-    <details className="lyricsColorPicker">
-      <summary className="lyricsColorSummary" aria-label={`${label} 선택`}>
+    <details ref={pickerRef} className="lyricsColorPicker">
+      <summary ref={summaryRef} className="lyricsColorSummary" aria-label={`${label} 선택`}>
         <span className="lyricsColorSwatch" style={{ backgroundColor: value }} />
         <span>{label}<small>{value.toUpperCase()}</small></span>
         <ChevronDown size={14} aria-hidden="true" />
@@ -25,11 +49,10 @@ export default function SlideColorPicker({ label, value, onChange }: {
         <div className="lyricsColorPresets" role="group" aria-label={`${label} 색상 견본`}>
           {presets.map(([name, color]) => (
             <button key={color} type="button" aria-label={name} aria-pressed={value.toLowerCase() === color}
-              style={{ backgroundColor: color }} onClick={event => {
+              style={{ backgroundColor: color }} onClick={() => {
                 onChange(color);
-                const picker = event.currentTarget.closest('details');
-                if (picker) picker.open = false;
-                picker?.querySelector('summary')?.focus();
+                if (pickerRef.current) pickerRef.current.open = false;
+                summaryRef.current?.focus();
               }}>
               {value.toLowerCase() === color && <Check size={14} aria-hidden="true" />}
             </button>

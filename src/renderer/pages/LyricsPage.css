@@ -270,6 +270,19 @@
   color: #ddd6fe;
 }
 
+.lyricsMediaSelection {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.lyricsMediaSelection img,
+.lyricsVideoMarker,
+.lyricsMediaReplace,
+.lyricsMediaRemove {
+  flex-shrink: 0;
+}
+
 .lyricsMediaSelection img {
   width: 2rem;
   height: 1.5rem;
@@ -278,7 +291,7 @@
 }
 
 .lyricsMediaName {
-  flex: 1;
+  flex: 1 1 0;
   min-width: 0;
   overflow: hidden;
   white-space: nowrap;

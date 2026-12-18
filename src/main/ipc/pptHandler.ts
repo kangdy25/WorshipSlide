@@ -1,7 +1,7 @@
 import { ipcMain, dialog, BrowserWindow } from 'electron';
 import type { SlideDataType } from '../../../types/electron';
 import { BIBLE_VERSIONS } from '../constant/bible';
-import { biblePanels } from '../../shared/slideLayouts';
+import { biblePanels, defaultSlideRatio } from '../../shared/slideLayouts';
 import { mayOverflow } from '../../shared/textOverflow';
 import { addBibleSlide } from '../utils/addBibleSlide';
 import { createSlideDeck } from '../utils/slideDeck';
@@ -20,7 +20,7 @@ export function registerPPTHandler(): void {
     'generate-slide',
     async (event, data: SlideDataType) => {
       try {
-        const { input, bibleVersion, align, font, isBold, textSize, letterSpacing, lineHeight, format = 'legacy' } = data;
+        const { input, bibleVersion, align, font, isBold, textSize, letterSpacing, lineHeight, format = defaultSlideRatio } = data;
         if (typeof input !== 'string' || input.length > 256 ||
           !BIBLE_VERSIONS.some(version => version === bibleVersion) ||
           !['left', 'center', 'right'].includes(align) ||

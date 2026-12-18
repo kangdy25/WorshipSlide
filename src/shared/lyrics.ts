@@ -1,4 +1,4 @@
-import type { SlideRatio } from './slideLayouts';
+import type { LyricsPosition, SlideRatio } from './slideLayouts';
 
 export type SaveResult =
   | { success: true; message: string; canceled?: never }
@@ -24,6 +24,7 @@ export interface LyricsExport extends SlideBackground {
   title: string;
   slides: string[];
   ratio: SlideRatio;
+  position?: LyricsPosition;
   color: string;
   font: string;
   size: number;

@@ -1,4 +1,4 @@
-import type { SlideRatio } from '../../shared/slideLayouts';
+import { defaultSlideRatio, type SlideRatio } from '../../shared/slideLayouts';
 import React, { createContext, useState, ReactNode, useMemo, useEffect } from 'react';
 import { BibleVersion } from '../../main/constant/bible';
 import useDeviceOS from '../hooks/useDeviceOS';
@@ -48,7 +48,7 @@ export const UserSettingsProvider = ({ children }: UserSettingsProviderProps) =>
   const [settings, setSettings] = useState<UserSettings>({
     bibleVersion: '개역개정',
     verseInput: '',
-    format: 'wide',
+    format: defaultSlideRatio,
     font: kopubBatang,
     align: 'left',
     isBold: '가늘게',

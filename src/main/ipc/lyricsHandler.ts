@@ -23,6 +23,10 @@ function validExport(value: unknown): value is LyricsExport {
     (data.lineHeight === undefined ||
       (typeof data.lineHeight === 'number' && Number.isFinite(data.lineHeight) &&
         data.lineHeight >= 1 && data.lineHeight <= 3)) &&
+    (data.position === undefined ||
+      (data.position !== null && typeof data.position === 'object' &&
+        [data.position.x, data.position.y].every(coordinate =>
+          Number.isInteger(coordinate) && coordinate >= 0 && coordinate <= 100))) &&
     typeof data.bold === 'boolean' && ['left', 'center', 'right'].includes(data.align) &&
     validSlideBackground(data);
 }

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { defaultLyricsLineHeight, lyricsLimits, parseLyrics, type LyricsExport } from '../../shared/lyrics';
-import { lyricsBounds, lyricsTitleBounds, slideLayouts } from '../../shared/slideLayouts';
+import { defaultLyricsPosition, defaultSlideRatio, lyricsBounds, lyricsTitleBounds, slideLayouts } from '../../shared/slideLayouts';
 import { mayOverflow } from '../../shared/textOverflow';
 import { Download } from 'lucide-react';
 import { FontSettings } from '../components/SelectFont';
@@ -19,7 +19,8 @@ import lyricsLogo from '../assets/LyricsSlide_logo.png?inline';
 import './LyricsPage.css';
 
 const initialStyle = {
-  ratio: 'wide' as LyricsExport['ratio'],
+  ratio: defaultSlideRatio as LyricsExport['ratio'],
+  position: defaultLyricsPosition,
   font: '나눔바른고딕',
   size: 52,
   lineHeight: defaultLyricsLineHeight,
@@ -38,7 +39,7 @@ export default function LyricsPage({ onHome }: { onHome: () => void }) {
   const current = slides[selected] ?? '';
   const slideTitle = title.trim();
   const titleBounds = lyricsTitleBounds(style.ratio, slideTitle);
-  const bounds = lyricsBounds(style.ratio);
+  const bounds = lyricsBounds(style.ratio, style.position);
   const canvas = slideLayouts[style.ratio];
   const previewRatio = canvas.width / canvas.height;
   const scaledPoints = (points: number) => `${points / (72 * canvas.width) * 100}cqw`;
@@ -154,6 +155,12 @@ export default function LyricsPage({ onHome }: { onHome: () => void }) {
                 onChange={value => updateStyle('size', value)} />
               <TextValueSlider label="행간" value={style.lineHeight} min={1} max={3} step={0.05}
                 onChange={value => updateStyle('lineHeight', value)} />
+              <TextValueSlider label="가사 위치 X" description="가로 위치. 값이 클수록 오른쪽으로 이동합니다."
+                value={style.position.x} min={0} max={100} unit="%"
+                onChange={x => setStyle(previous => ({ ...previous, position: { ...previous.position, x } }))} />
+              <TextValueSlider label="가사 위치 Y" description="세로 위치. 값이 클수록 아래로 이동합니다."
+                value={style.position.y} min={0} max={100} unit="%"
+                onChange={y => setStyle(previous => ({ ...previous, position: { ...previous.position, y } }))} />
             </div>
           </div>
         </section>
