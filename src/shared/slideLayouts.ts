@@ -20,7 +20,7 @@ export function lyricsBounds(ratio: SlideRatio, position: Readonly<LyricsPositio
   const centerY = height * (0.2 + 0.6 * position.y / 100);
   const topInset = 0.8;
   // Keep the box centered on the selected point while leaving room for the title.
-  const w = Math.min(slideLayouts.wide.width - 1, 2 * (Math.min(centerX, width - centerX) - 0.5));
+  const w = 2 * (Math.min(centerX, width - centerX) - 0.5);
   const h = Math.min(height - 2 * topInset, 2 * Math.min(centerY - topInset, height - 0.25 - centerY));
   return { x: centerX - w / 2, y: centerY - h / 2, w, h };
 }

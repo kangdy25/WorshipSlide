@@ -20,9 +20,9 @@ import './LyricsPage.css';
 
 const initialStyle = {
   ratio: defaultSlideRatio as LyricsExport['ratio'],
-  position: defaultLyricsPosition,
+  position: { ...defaultLyricsPosition, y: 0 },
   font: '나눔바른고딕',
-  size: 52,
+  size: 44,
   lineHeight: defaultLyricsLineHeight,
   bold: true,
 };
@@ -34,6 +34,7 @@ export default function LyricsPage({ onHome }: { onHome: () => void }) {
   const [style, setStyle] = useState(initialStyle);
   const [status, setStatus] = useState('');
   const [busy, setBusy] = useState(false);
+  const [confirmOverflow, setConfirmOverflow] = useState(false);
   const background = useSlideBackground('lyrics');
   const slides = parseLyrics(source);
   const current = slides[selected] ?? '';
@@ -48,7 +49,8 @@ export default function LyricsPage({ onHome }: { onHome: () => void }) {
     setStyle(previous => ({ ...previous, [key]: value }));
   }
 
-  async function save() {
+  async function save(overflowConfirmed = false) {
+    setConfirmOverflow(false);
     if (!slideTitle) return setStatus('찬양 제목을 입력해 주세요.');
     if (!slides.length) return setStatus('전체 가사를 입력해 주세요.');
     if (background.exportError) return setStatus(background.exportError);
@@ -56,16 +58,19 @@ export default function LyricsPage({ onHome }: { onHome: () => void }) {
       return setStatus('최대 200장, 장당 4,000자까지 저장할 수 있습니다.');
     }
     const deckOverflows = slides.some(text => mayOverflow(text, style.size, bounds.w, bounds.h, style.lineHeight));
-    if (deckOverflows && !window.confirm('글자가 넘칠 수 있는 슬라이드가 있습니다. 현재 설정으로 저장할까요?')) return;
     background.setStatus('');
     setStatus('');
+    if (deckOverflows && !overflowConfirmed) {
+      setConfirmOverflow(true);
+      return;
+    }
     setBusy(true);
     try {
       const result = await window.electronAPI.generateLyrics({
         ...style, ...background.config, title: slideTitle, slides, color: '#ffffff', align: 'center',
       });
       if (result.success) {
-        void window.electronAPI.showAlert('PPT 저장이 완료되었습니다.', 'info').catch(() => undefined);
+        setStatus('PPT 저장이 완료되었습니다.');
       } else if (!result.canceled) {
         setStatus(result.message);
       }
@@ -95,7 +100,11 @@ export default function LyricsPage({ onHome }: { onHome: () => void }) {
           <label className="lyricsField">
             제목
             <input className="lyricsInput" placeholder="예: 주님만이 왕이십니다" value={title}
-              maxLength={lyricsLimits.title} onChange={e => setTitle(e.target.value)} />
+              maxLength={lyricsLimits.title} onChange={e => {
+                setTitle(e.target.value);
+                setStatus('');
+                setConfirmOverflow(false);
+              }} />
           </label>
           <label className="lyricsField">
             전체 가사
@@ -104,12 +113,22 @@ export default function LyricsPage({ onHome }: { onHome: () => void }) {
                 setSource(e.target.value);
                 setSelected(0);
                 setStatus('');
+                setConfirmOverflow(false);
               }} />
           </label>
           <SlideBackgroundControls state={background} busy={busy} />
-          <button className={buttonStyles.exportButton} type="button" disabled={busy || background.choosingBackground} onClick={save}>
+          <button className={buttonStyles.exportButton} type="button" disabled={busy || background.choosingBackground || confirmOverflow} onClick={() => void save()}>
             <Download size={16} aria-hidden="true" /> PPT 저장
           </button>
+          {confirmOverflow && (
+            <div className="lyricsSaveConfirmation" role="group" aria-labelledby="lyrics-save-warning">
+              <p id="lyrics-save-warning" className="lyricsWarning" role="status">글자가 넘칠 수 있는 슬라이드가 있습니다. 현재 설정으로 저장할까요?</p>
+              <div>
+                <button className="lyricsButton" type="button" disabled={background.choosingBackground} onClick={() => void save(true)}>계속 저장</button>
+                <button className="lyricsButton" type="button" onClick={() => setConfirmOverflow(false)}>취소</button>
+              </div>
+            </div>
+          )}
           {(background.status || status) && <p className="lyricsStatus" role="status">{background.status || status}</p>}
         </section>
         <section className="lyricsDesign" aria-label="찬양 디자인">
@@ -151,7 +170,7 @@ export default function LyricsPage({ onHome }: { onHome: () => void }) {
             <FontSettings font={style.font} weight={style.bold ? '굵게' : '가늘게'}
               onFontChange={font => updateStyle('font', font)} onWeightChange={weight => updateStyle('bold', weight === '굵게')} />
             <div className="lyricsTypography">
-              <TextValueSlider label="텍스트 크기" value={style.size} min={12} max={2 * initialStyle.size - 12} unit="pt"
+              <TextValueSlider label="텍스트 크기" value={style.size} min={12} max={92} unit="pt"
                 onChange={value => updateStyle('size', value)} />
               <TextValueSlider label="행간" value={style.lineHeight} min={1} max={3} step={0.05}
                 onChange={value => updateStyle('lineHeight', value)} />

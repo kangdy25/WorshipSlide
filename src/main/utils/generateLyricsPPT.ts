@@ -16,7 +16,7 @@ export function generateLyricsPPT(data: LyricsExport, image?: SlideBackgroundIma
       fontFace: data.font, bold: true, color: data.color.slice(1),
     });
     slide.addText(lyrics, {
-      ...lyricsBounds(data.ratio, data.position), margin: 0, valign: 'middle', align: data.align,
+      ...lyricsBounds(data.ratio, data.position), margin: 0, valign: 'top', align: data.align,
       fontFace: data.font, fontSize: data.size, bold: data.bold, color: data.color.slice(1),
       charSpacing: data.letterSpacing ?? 0, lineSpacingMultiple: data.lineHeight ?? defaultLyricsLineHeight,
     });

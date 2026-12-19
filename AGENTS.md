@@ -47,8 +47,13 @@ These are observations, **not permission to assume the checkout has not changed*
 - Preserve existing Bible parsing, Bible versions, input conventions, typography settings, and PPT output semantics.
 - Preserve existing UI layout and styling except for the smallest necessary navigation and aspect controls.
 - Do not change auto-updater identity, signing behavior, installer identity, or release workflow without investigation and explicit approval.
-- Do not overwrite user changes, rewrite history, force push, publish releases, or introduce unrelated refactors.
+- Do not overwrite user changes, rewrite history, force push, or introduce unrelated refactors. Publish releases only when authorized.
 - Do not rename or move the existing repository as a prerequisite.
+
+## Commits and delivery
+
+- After implementing and verifying a requested change, commit the scoped files and push to the corresponding remote branch. Follow the repository convention `<emoji> [Type] <summary>` with a concise Korean summary, for example `🐛 [Fix] 찬양 저장 후 입력 복구`. Use `🚀 [Release] WorshipSlide <version> <summary>` for a release commit.
+- Check remote CI after pushing. Create a tag and publish release assets only when the user requests a release.
 
 ## Required UI architecture
 
@@ -66,10 +71,10 @@ These are observations, **not permission to assume the checkout has not changed*
 | Bible legacy | **Measure current behavior first** | Preserve original output |
 | Bible 16:9 | 13.333333 × 7.5 in | Approved 16:9 Bible layout |
 | Bible 24:9 | 20 × 7.5 in | Identical non-mirrored Scripture on left and right; dark/empty center |
-| Lyrics 16:9 | 13.333333 × 7.5 in | Background full slide; large centered lyrics |
-| Lyrics 24:9 | 20 × 7.5 in | Background full slide; lyrics centered within central 16:9 safe region |
+| Lyrics 16:9 | 13.333333 × 7.5 in | Background full slide; editable lyrics with adjustable position |
+| Lyrics 24:9 | 20 × 7.5 in | Background full slide; adjustable lyrics within slide boundaries |
 
-For 24:9, the central 16:9 safe region spans approximately x=3.333333 to 16.666667 inches. This is the **lyrics safe region**, not the Bible text placement region. Bible's dark center gap is approximately 6.6 inches as an initial design target, subject to real-device testing. **Never mirror/reverse the Scripture text. Never duplicate lyrics into left and right panels.**
+For 24:9, the central 16:9 safe region spans approximately x=3.333333 to 16.666667 inches. Lyrics may extend beyond this region while staying inside the slide. Bible's dark center gap is approximately 6.6 inches as an initial design target, subject to real-device testing. **Never mirror/reverse the Scripture text. Never duplicate lyrics into left and right panels.**
 
 Use explicit PptxGenJS layout definitions. Centralize dimensions and coordinate calculations. Do not stretch a 16:9 slide to 24:9 or reuse legacy fixed-position decorations without recalculation. Keep text as editable PowerPoint text boxes. Preserve image aspect ratios with cover/crop and avoid text overflow/clipping.
 
@@ -117,7 +122,7 @@ Before coding, run/inspect the current tests and capture a baseline. Use the pro
 - Lyrics segment editing/reordering/deletion/addition and exact export order.
 - PPTX file dimensions by inspecting `ppt/presentation.xml` `p:sldSz` (or equivalent), slide count, text nodes, image relationships.
 - Bible 24:9 duplicated left/right non-reversed text with center empty.
-- Lyrics 24:9 centered text entirely within x=3.333333..16.666667, full-slide background, no left/right lyric copies.
+- Lyrics 24:9 respects its adjustable text bounds, full-slide background, and no left/right lyric copies.
 - 16:9 lyrics, image cover without distortion, long-line overflow warning, invalid images, cancellation.
 - PPT text remains editable (not flattened to images).
 - Windows PowerPoint and real 5120×1920 LED/OBS cropping are **manual acceptance checks**; do not claim completion without actual access.

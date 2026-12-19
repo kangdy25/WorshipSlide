@@ -40,12 +40,12 @@ it('성경과 찬양 화면을 오가도 성경 입력과 역본을 유지한다
   const lyricsFormat = screen.getByRole('combobox', { name: '출력 형식' });
   expect(lyricsFormat).toHaveTextContent('24:9');
   const lyricsSize = screen.getByRole('slider', { name: '텍스트 크기' });
-  expect(lyricsSize).toHaveAttribute('aria-valuenow', '52');
+  expect(lyricsSize).toHaveAttribute('aria-valuenow', '44');
   expect(lyricsSize).toHaveAttribute('aria-valuemax', '92');
   fireEvent.keyDown(lyricsFormat, { key: 'Enter' });
   fireEvent.click(screen.getByRole('option', { name: '16:9' }));
   expect(lyricsFormat).toHaveTextContent('16:9');
-  expect(lyricsSize).toHaveAttribute('aria-valuenow', '52');
+  expect(lyricsSize).toHaveAttribute('aria-valuenow', '44');
   expect(screen.queryByPlaceholderText('창1:1-3')).not.toBeInTheDocument();
 
   fireEvent.click(screen.getByRole('button', { name: 'WorshipSlide 홈으로' }));
@@ -68,7 +68,10 @@ it('전체 가사가 빈 줄로 나뉘고 각 미리보기에 같은 제목이 �
   const x = screen.getByRole('slider', { name: '가사 위치 X' });
   const y = screen.getByRole('slider', { name: '가사 위치 Y' });
   expect(x).toHaveAttribute('aria-valuenow', '50');
-  expect(y).toHaveAttribute('aria-valuenow', '50');
+  expect(y).toHaveAttribute('aria-valuenow', '0');
+  expect(parseFloat(lyric.style.width)).toBeCloseTo(95);
+  fireEvent.keyDown(y, { key: 'End' });
+  expect(parseFloat(lyric.style.top)).toBeGreaterThan(60);
   fireEvent.keyDown(x, { key: 'End' });
   fireEvent.keyDown(y, { key: 'Home' });
   expect(parseFloat(lyric.style.left)).toBeGreaterThan(original);
@@ -90,7 +93,7 @@ it('전체 가사가 빈 줄로 나뉘고 각 미리보기에 같은 제목이 �
   expect(screen.queryByLabelText('선택한 슬라이드 가사')).not.toBeInTheDocument();
 });
 
-it('찬양 저장 완료는 화면 문구 대신 알림으로 표시한다', async () => {
+it('찬양 저장 완료 뒤 알림창 없이 입력을 수정하고 다시 저장할 수 있다', async () => {
   const generateLyrics = vi.fn().mockResolvedValue({ success: true, message: '찬양.pptx 저장을 완료했습니다.' });
   const showAlert = vi.fn().mockResolvedValue({ success: true });
   vi.stubGlobal('electronAPI', { generateLyrics, showAlert });
@@ -101,16 +104,66 @@ it('찬양 저장 완료는 화면 문구 대신 알림으로 표시한다', asy
     expect(screen.getByRole('slider', { name: '행간' })).toBeInTheDocument();
     expect(screen.queryByRole('slider', { name: '자간' })).not.toBeInTheDocument();
     fireEvent.change(screen.getByLabelText('제목'), { target: { value: '찬양' } });
-    fireEvent.change(screen.getByLabelText('전체 가사'), { target: { value: '첫 줄\n둘째 줄' } });
+    fireEvent.change(screen.getByLabelText('전체 가사'), { target: { value: '첫 줄' } });
     fireEvent.keyDown(screen.getByRole('slider', { name: '가사 위치 X' }), { key: 'ArrowRight' });
     fireEvent.click(screen.getByRole('button', { name: 'PPT 저장' }));
 
-    await waitFor(() => expect(showAlert).toHaveBeenCalledWith('PPT 저장이 완료되었습니다.', 'info'));
+    expect(await screen.findByText('PPT 저장이 완료되었습니다.')).toBeInTheDocument();
+    expect(showAlert).not.toHaveBeenCalled();
     expect(generateLyrics).toHaveBeenCalledWith(expect.objectContaining({
-      font: '나눔바른고딕', size: 52, lineHeight: 1.25, align: 'center', ratio: 'led', position: { x: 51, y: 50 }, slides: ['첫 줄\n둘째 줄'],
+      font: '나눔바른고딕', size: 44, lineHeight: 1.25, align: 'center', ratio: 'led', position: { x: 51, y: 0 }, slides: ['첫 줄'],
     }));
-    expect(screen.queryByText('찬양.pptx 저장을 완료했습니다.')).not.toBeInTheDocument();
+    const title = screen.getByLabelText('제목');
+    const source = screen.getByLabelText('전체 가사');
+    fireEvent.change(title, { target: { value: '다음 찬양' } });
+    fireEvent.change(source, { target: { value: '다음 가사' } });
+    fireEvent.click(screen.getByRole('button', { name: 'PPT 저장' }));
+    await waitFor(() => expect(generateLyrics).toHaveBeenCalledTimes(2));
+    expect(generateLyrics).toHaveBeenLastCalledWith(expect.objectContaining({
+      title: '다음 찬양', slides: ['다음 가사'],
+    }));
+    expect(await screen.findByText('PPT 저장이 완료되었습니다.')).toBeInTheDocument();
   } finally {
+    vi.unstubAllGlobals();
+  }
+});
+
+it('찬양 넘침 확인, 저장 취소와 오류 뒤 편집 상태를 유지한다', async () => {
+  const generateLyrics = vi.fn()
+    .mockResolvedValueOnce({ success: false, canceled: true, message: '저장을 취소했습니다.' })
+    .mockRejectedValueOnce(new Error('IPC'));
+  const nativeConfirm = vi.spyOn(window, 'confirm');
+  vi.stubGlobal('electronAPI', { generateLyrics });
+
+  try {
+    render(<UserSettingsProvider><App /></UserSettingsProvider>);
+    fireEvent.click(screen.getByRole('button', { name: '찬양 LyricsSlide' }));
+    const title = screen.getByLabelText('제목');
+    const source = screen.getByLabelText('전체 가사');
+    const save = screen.getByRole('button', { name: 'PPT 저장' });
+    fireEvent.change(title, { target: { value: '찬양' } });
+    fireEvent.change(source, { target: { value: '첫 줄\n둘째 줄' } });
+    fireEvent.click(save);
+    const warning = screen.getByRole('group', { name: /글자가 넘칠 수 있는 슬라이드/ });
+    expect(generateLyrics).not.toHaveBeenCalled();
+    fireEvent.click(within(warning).getByRole('button', { name: '취소' }));
+    expect(warning).not.toBeInTheDocument();
+
+    fireEvent.click(save);
+    fireEvent.click(screen.getByRole('button', { name: '계속 저장' }));
+    await waitFor(() => expect(save).toBeEnabled());
+    expect(generateLyrics).toHaveBeenCalledTimes(1);
+    expect(title).toHaveValue('찬양');
+    expect(source).toHaveValue('첫 줄\n둘째 줄');
+
+    fireEvent.change(source, { target: { value: '수정한 가사' } });
+    fireEvent.click(save);
+    expect(await screen.findByText('찬양 PPT를 저장할 수 없습니다.')).toBeInTheDocument();
+    expect(source).toHaveValue('수정한 가사');
+    expect(save).toBeEnabled();
+    expect(nativeConfirm).not.toHaveBeenCalled();
+  } finally {
+    nativeConfirm.mockRestore();
     vi.unstubAllGlobals();
   }
 });

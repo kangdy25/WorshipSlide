@@ -87,15 +87,16 @@ it('찬양은 두 비율에서 편집 가능한 가사와 전체 배경을 내�
     expect(second).toContain('<a:t>둘째 줄</a:t>');
     expect(third).toContain('<a:t>후렴</a:t>');
     expect(first).toMatch(lyrics);
-    expect(first).toContain('anchor="ctr"');
+    const lyricShape = (first.match(/<p:sp>.*?<\/p:sp>/gs) ?? []).find(xml => xml.includes('<a:t>후렴</a:t>'))!;
+    expect(lyricShape).toContain('anchor="t"');
     expect(first).toContain('typeface="Arial"');
     expect(first).toContain('<a:spcPct val="165000"/>');
     const text = (first.match(/<p:sp>.*?<\/p:sp>/gs) ?? []).find(xml => xml.includes('<a:t>후렴</a:t>'))!;
     expect(text).toContain('sz="5200"');
     const textX = Number(text.match(/<a:off x="(\d+)"/)?.[1]);
     const textWidth = Number(text.match(/<a:ext cx="(\d+)"/)?.[1]);
-    expect(textX).toBeGreaterThan(ratio === 'led' ? 3048000 : 0);
-    expect(textX + textWidth).toBeLessThan(slideWidth - (ratio === 'led' ? 3048000 : 0));
+    expect(textX).toBe(457200);
+    expect(textX + textWidth).toBe(slideWidth - 457200);
     const layoutRel = await zip.file('ppt/slides/_rels/slide1.xml.rels')!.async('string');
     const layoutName = layoutRel.match(/Target="\.\.\/slideLayouts\/(slideLayout\d+\.xml)"/)?.[1];
     expect(await zip.file('ppt/slides/_rels/slide3.xml.rels')!.async('string')).toContain(String(layoutName));
@@ -181,10 +182,10 @@ it('성경 24:9는 동영상과 딤을 슬라이드 전체에 깔고 편집 가�
   expect(zip.file(/^ppt\/media\/.*\.mp4$/)).toHaveLength(1);
 });
 
-it('찬양 가사 위치는 기본 좌표를 보존하고 두 비율에서 양끝으로 이동한다', async () => {
+it('찬양 가사 위치는 두 비율에서 가로 여백을 지키고 이전 요청의 중심을 보존한다', async () => {
   for (const ratio of ['wide', 'led'] as const) {
     const width = ratio === 'led' ? 18288000 : 12192000;
-    for (const position of [undefined, { x: 50, y: 50 }, { x: 0, y: 0 }, { x: 100, y: 100 }]) {
+    for (const position of [undefined, { x: 50, y: 0 }, { x: 50, y: 50 }, { x: 0, y: 0 }, { x: 100, y: 100 }]) {
       const zip = await archive(generateLyricsPPT({ ...style, ratio, position, slides: ['가사 위치'] }));
       const slide = await zip.file('ppt/slides/slide1.xml')!.async('string');
       const text = (slide.match(/<p:sp>.*?<\/p:sp>/gs) ?? []).find(xml => xml.includes('<a:t>가사 위치</a:t>'))!;
@@ -193,8 +194,12 @@ it('찬양 가사 위치는 기본 좌표를 보존하고 두 비율에서 양�
       expect(x + w / 2).toBeCloseTo(width * (position?.x === 0 ? 0.15 : position?.x === 100 ? 0.85 : 0.5), 0);
       expect(y + h / 2).toBeCloseTo(6858000 * (position?.y === 0 ? 0.2 : position?.y === 100 ? 0.8 : 0.5), 0);
       expect(y).toBeGreaterThanOrEqual(731520);
-      expect(x + w).toBeLessThan(width);
-      if (!position || position.x === 50) expect(coordinates).toEqual([(width - 11277600) / 2, 731520, 11277600, 5394960]);
+      expect(x).toBeGreaterThanOrEqual(457200);
+      expect(x + w).toBeLessThanOrEqual(width - 457200);
+      expect(text).toContain('anchor="t"');
+      if (!position || position.x === 50) {
+        expect(coordinates).toEqual([457200, 731520, width - 914400, position?.y === 0 ? 1280160 : 5394960]);
+      }
     }
   }
 });
