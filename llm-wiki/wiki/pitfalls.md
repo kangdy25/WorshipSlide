@@ -2,7 +2,7 @@
 
 ## 같은 16:9라도 파일의 실제 크기가 다르다
 
-레거시는 PptxGenJS의 암묵적인 기본 레이아웃으로 생성됩니다. `ppt/presentation.xml`의 `p:sldSz`는 `9144000 × 5143500` EMU로, 10×5.625 in입니다. 현재 16:9는 13⅓×7.5 in입니다. 패키지 갱신이나 출력 경로 공통화 시 두 파일의 실제 치수와 레거시 선 장식, 절당 텍스트 상자를 함께 확인합니다. [레거시 회귀 테스트](../../src/main/utils/generatePPT.output.test.ts) · [신규 비율 테스트](../../src/main/utils/newSlideFormats.test.ts)
+레거시는 PptxGenJS의 암묵적인 기본 레이아웃으로 생성됩니다. `ppt/presentation.xml`의 `p:sldSz`는 `9144000 × 5143500` EMU로, 10×5.625 in입니다. 패키지 갱신이나 출력 경로 공통화 시 [현재 16:9 출력 규격](../../AGENTS.md#slide-specifications)과 레거시의 실제 치수, 선 장식, 절당 텍스트 상자를 함께 확인합니다. [레거시 회귀 테스트](../../src/main/utils/generatePPT.output.test.ts) · [신규 비율 테스트](../../src/main/utils/newSlideFormats.test.ts)
 
 ## 성경 본문의 콜론도 데이터다
 

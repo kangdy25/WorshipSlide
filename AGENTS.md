@@ -38,7 +38,7 @@ These are observations, **not permission to assume the checkout has not changed*
 
 ### Legacy aspect ratio warning
 
-`generatePPT.ts` constructed `new PptxGenJS()` without explicitly setting a layout, and used fixed coordinates. **Do not assume existing BibleSlide PPTX is 16:9.** Measure a generated file's actual slide size and preserve its behavior until the user approves any migration. Add 16:9 and 24:9 modes without silently changing the legacy default.
+Measure the generated file's actual slide size against the [legacy PPTX baseline](llm-wiki/wiki/pitfalls.md#같은-169라도-파일의-실제-크기가-다르다) and preserve its behavior until the user approves any migration. Add 16:9 and 24:9 modes without silently changing the legacy default.
 
 ## Immutable compatibility constraints
 
@@ -58,9 +58,10 @@ These are observations, **not permission to assume the checkout has not changed*
 ## LLM Wiki 운영 규칙
 
 - 이 저장소의 Second Brain은 [LLM Wiki](llm-wiki/wiki/index.md)다. **코드를 변경하는 작업은 영향을 받는 위키 문서까지 함께 갱신해야 완료된다.** 코드와 문서 변경을 같은 커밋에 포함한다.
+- 규칙을 추가하거나 변경하기 전에 이 문서와 [위키 인덱스](llm-wiki/wiki/index.md)에서 같은 규칙을 찾는다. 기존 규칙이 있으면 그 본문을 고치고 다른 곳에서는 그 위치에 링크한다. 같은 주제에 서로 다른 지침이나 요구사항과 구현의 차이가 있으면 사용자에게 확인하고, 답을 받기 전까지 그 항목의 기준을 바꾸지 않는다.
 - 작업을 시작하면 [위키 인덱스](llm-wiki/wiki/index.md)와 관련 주제, [할 일](llm-wiki/wiki/tasks.md), [로그](llm-wiki/wiki/log.md)의 최근 항목을 읽는다. 현재 동작과 검증 여부는 관련 코드, 테스트 결과, 커밋 또는 사용자 결정으로 확인한다.
 - 코드 변경 전후의 차이를 기준으로 위키의 현재 동작, 데이터·IPC 계약, 기본값, 파일 경로, 출력 형식, 오류 처리, 검증 방법 중 영향을 받은 설명을 고친다. 기존 페이지에서 다루지 않는 동작을 추가했다면 적절한 페이지에 설명과 코드·테스트 링크를 넣는다. 주제 문서의 설명도 갱신하고 로그에 작업을 연결한다.
-- 작업을 마치거나 인계하기 전에 재사용할 가치가 있는 완료 작업, 제약, 결정과 이유, 검증 결과, 남은 할 일, 디버깅 중 발견한 함정을 관련 위키 문서에 반영한다. 실패하거나 중단된 작업에서 배운 내용과 다음 단계도 남긴다. 코드 변경 없이 얻은 조사 결과에도 적용한다. 관련 위키 변경은 같은 작업의 커밋에 포함한다.
+- 작업을 마치거나 인계하기 전에 재사용할 가치가 있는 완료 작업, 제약, 결정과 이유, 검증 결과, 남은 할 일, 디버깅 중 발견한 함정을 관련 위키 문서에 반영한다. 실패하거나 중단된 작업에서 배운 내용과 다음 단계도 남긴다. 코드 변경 없이 얻은 조사 결과에도 적용한다.
 - 발견한 함정은 증상, 발생 조건, 확인된 원인, 해결·회피 방법, 재발 확인 방법을 아는 범위에서 기록한다. 결정은 이유와 적용 범위를 남긴다. 할 일은 현재 상태, 차단 요인과 완료 조건을 적는다. 검증에는 실제 명령과 결과를 기록하고 수동 확인 대기와 추정을 구분한다.
 - `llm-wiki/raw/`에 보관 가능한 원본 자료를 두고 [원본 목록](llm-wiki/raw/README.md)에 경로와 출처를 기록한다. 저장소 코드·테스트·Git 기록과 외부 문서는 원래 위치에 연결한다. 자료를 반영할 때는 원본을 보존하고 요약과 해석을 `llm-wiki/wiki/`에 작성한다. 토큰, 개인정보, 비공개 대화 전문, 배포 권한이 없는 콘텐츠는 위키에 기록하지 않는다.
 - 새 자료나 결론은 관련 기존 문서에 통합하고, 새 페이지가 생기면 인덱스와 상호 링크를 갱신한다. 근거가 충돌하면 출처와 미확인 사항을 적고, 후속 결정으로 대체된 내용은 연결한다. 프로젝트 질문에 답할 때 관련 위키와 원본을 확인하고 재사용할 발견을 환류한다.

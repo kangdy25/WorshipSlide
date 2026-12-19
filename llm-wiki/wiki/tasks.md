@@ -12,6 +12,5 @@ v2.3.1 기준으로 원본 요구사항과 현재 코드, 테스트를 대조했
 
 ## 자동 검증 기준점
 
-- 2026-12-19, v2.3.1(`f957f0c`), 로컬 Node v23.8.0, npm 10.9.2에서 `npm run test:run` 19개 파일·111개 테스트 통과. [검증 로그](log.md)
-- 같은 체크아웃에서 `npm exec --offline -- electron-vite build`로 메인·preload·렌더러 번들 생성 성공. 설치 패키지 테스트는 별도입니다.
+- v2.3.1(`f957f0c`)의 로컬 검증 환경은 Node v23.8.0, npm 10.9.2였습니다. [테스트와 번들 빌드 결과](log.md#2026-12-19-구축--worshipslide-v231-지식-정리)
 - [GitHub Actions](../../.github/workflows/main.yml)는 Node.js 22, 샘플 성경, Vitest, `npm run build -- --publish never`를 사용합니다.
