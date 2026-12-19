@@ -38,7 +38,7 @@ These are observations, **not permission to assume the checkout has not changed*
 
 ### Legacy aspect ratio warning
 
-Measure the generated file's actual slide size against the [legacy PPTX baseline](llm-wiki/wiki/pitfalls.md#같은-169라도-파일의-실제-크기가-다르다) and preserve its behavior until the user approves any migration. Add 16:9 and 24:9 modes without silently changing the legacy default.
+Measure the generated file's actual slide size against the [legacy PPTX baseline](llm-wiki/wiki/pitfalls.md#같은-169라도-파일의-실제-크기가-다르다) and preserve its behavior until the user approves any migration. See [Slide specifications](#slide-specifications) for the current default.
 
 ## Immutable compatibility constraints
 
@@ -72,34 +72,34 @@ Measure the generated file's actual slide size against the [legacy PPTX baseline
 
 - `HomePage`: two accessible options, BibleSlide and LyricsSlide, matching existing design language.
 - `BiblePage`: reuse existing components; add only unobtrusive back-to-home navigation and approved output-format controls.
-- `LyricsPage`: new interface for title, multiline lyrics, slide segments, preview, background, text style, ratio, and PPT export.
+- `LyricsPage`: follow the [Lyrics workflow rules](#lyrics-workflow-rules).
 - Simple React state routing is preferred over a new routing dependency if sufficient.
 - Bible and Lyrics states/settings must be separate. Do not force lyrics into `UserSettingsContext` or the Bible verse parser.
 - Maintain usable layout in the current 1020×720 non-resizable window, unless a change is justified and approved.
 
 ## Slide specifications
 
+BibleSlide and LyricsSlide default to 24:9 (`led`). BibleSlide's `legacy` format remains available through its compatibility path.
+
 | Mode | Slide size | Content |
 | --- | --- | --- |
-| Bible legacy | **Measure current behavior first** | Preserve original output |
+| Bible legacy | [Measured legacy dimensions](llm-wiki/wiki/pitfalls.md#같은-169라도-파일의-실제-크기가-다르다) | Preserve original output |
 | Bible 16:9 | 13.333333 × 7.5 in | Approved 16:9 Bible layout |
-| Bible 24:9 | 20 × 7.5 in | Identical non-mirrored Scripture on left and right; dark/empty center |
+| Bible 24:9 | 20 × 7.5 in | Identical Scripture on left and right in the same reading direction. Keep the 5 in gap between the panels clear of Scripture and extend the selected background through the gap. |
 | Lyrics 16:9 | 13.333333 × 7.5 in | Background full slide; editable lyrics with adjustable position |
 | Lyrics 24:9 | 20 × 7.5 in | Background full slide; adjustable lyrics within slide boundaries |
 
-For 24:9, the central 16:9 safe region spans approximately x=3.333333 to 16.666667 inches. Lyrics may extend beyond this region while staying inside the slide. Bible's dark center gap is approximately 6.6 inches as an initial design target, subject to real-device testing. **Never mirror/reverse the Scripture text. Never duplicate lyrics into left and right panels.**
+For 24:9, the central 16:9 safe region spans approximately x=3.333333 to 16.666667 inches. Use one lyrics text box, which may extend beyond this region while staying inside the slide.
 
 Use explicit PptxGenJS layout definitions. Centralize dimensions and coordinate calculations. Do not stretch a 16:9 slide to 24:9 or reuse legacy fixed-position decorations without recalculation. Keep text as editable PowerPoint text boxes. Preserve image aspect ratios with cover/crop and avoid text overflow/clipping.
 
 ## Lyrics workflow rules
 
-- Paste complete lyrics into a multiline editor.
-- Split into slides on one or more blank/whitespace-only lines. Normalize CRLF/LF; preserve single newlines within a slide.
-- Let users edit each resulting slide and change order, add, or remove segments.
-- Do not silently lose manual edits on reparsing; define clear source-of-truth state.
+- Use the multiline full-lyrics editor as the single source of truth. Derive slides from one or more blank or whitespace-only lines. Normalize CRLF/LF and preserve single newlines within a slide.
+- Provide per-slide preview navigation. Make edits, additions, removals, and changes to slide order in the full-lyrics editor.
 - Show overflow/legibility warnings rather than silently truncating or arbitrarily shrinking text.
-- Allow song title, background image or solid color, font family/size/weight/color, alignment, and aspect ratio.
-- Provide a per-slide preview reflecting the selected ratio and output layout.
+- Allow song title, background settings, font family, size, weight, line spacing, and aspect ratio. Render the lyrics in white with center-aligned text and let users move the lyrics text box on both axes.
+- The preview reflects the selected ratio and output layout.
 - Output independent `.pptx` with editable text, correct slide order, safe filename, and proper cancellation/error feedback.
 - Do not bundle third-party copyrighted lyrics or website photos without permission. Reference visual approach only: `https://kangdy25.tistory.com/182`, `https://kangdy25.tistory.com/181`.
 
@@ -132,9 +132,9 @@ Before coding, run/inspect the current tests and capture a baseline. Use the pro
 - Existing Bible inputs, versions, settings, generated slide count, save/cancel/error flows, and unchanged legacy output.
 - Navigation home ↔ Bible and home ↔ Lyrics; separate state/settings.
 - Lyrics parser: LF, CRLF, blank lines, multiple blank lines, leading/trailing blanks, empty input, Unicode, repeated chorus.
-- Lyrics segment editing/reordering/deletion/addition and exact export order.
+- Lyrics full-text edits, derived preview order, and matching export order.
 - PPTX file dimensions by inspecting `ppt/presentation.xml` `p:sldSz` (or equivalent), slide count, text nodes, image relationships.
-- Bible 24:9 duplicated left/right non-reversed text with center empty.
+- Bible 24:9 panel placement and background coverage per the [slide specifications](#slide-specifications).
 - Lyrics 24:9 respects its adjustable text bounds, full-slide background, and no left/right lyric copies.
 - 16:9 lyrics, image cover without distortion, long-line overflow warning, invalid images, cancellation.
 - PPT text remains editable (not flattened to images).
@@ -145,8 +145,8 @@ Before coding, run/inspect the current tests and capture a baseline. Use the pro
 
 0. **Audit**: inspect repository, `git status`, current AGENTS instructions, baseline tests, actual legacy slide dimensions, and compatibility risks. Report plan and blockers.
 1. **Navigation**: add HomePage, BiblePage wrapper, LyricsPage shell; preserve Bible UI. Verify regression.
-2. **Bible 24:9**: add explicit layout and mirrored-content placement (duplicated, not reversed). Verify legacy output unchanged.
-3. **Lyrics**: parser, segment editor, preview, background/style, independent PPT generator and IPC. Verify outputs.
+2. **Bible 24:9**: verify the [slide specifications](#slide-specifications) and legacy output.
+3. **Lyrics**: verify the [Lyrics workflow](#lyrics-workflow-rules), independent PPT generator, and IPC.
 4. **QA/release readiness**: automated tests, manual validation checklist, branding/updater analysis; version bump/release only with approval.
 
 At the end of each phase, report changed files, observed behavior, exact commands/results, remaining failures, risks, and next phase. Do not claim unrun tests passed. Stop for approval before changing legacy output defaults, release identity, or publishing.
@@ -155,8 +155,7 @@ At the end of each phase, report changed files, observed behavior, exact command
 
 - Home offers two independent functions.
 - Existing BibleSlide is recognizably the same UI and its prior workflows remain functional.
-- Bible 24:9 places identical Scripture in both side panels and leaves the middle dark.
-- Lyrics 16:9 and 24:9 generate readable, editable PPTX with customizable full-slide backgrounds and centered lyrics.
-- Lyrics are correctly split and editable without unintended data loss.
+- Bible and Lyrics output meet the [slide specifications](#slide-specifications).
+- Lyrics editing, preview, and export meet the [Lyrics workflow rules](#lyrics-workflow-rules).
 - No mixed worship queue or extraneous features exist.
 - Tests and build outcomes are documented; release compatibility risks are resolved or clearly marked pending.
