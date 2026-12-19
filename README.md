@@ -108,7 +108,7 @@ npm run dev
 - [`src/main`](src/main) — 성경 조회, 파일 선택, PPT 내보내기, 업데이트
 - [`src/shared`](src/shared) — 슬라이드 좌표, 가사 분리, 텍스트 넘침 검사
 
-개발 이력, 설계 결정, 개발 중 발견한 함정과 남은 검증은 [프로젝트 Second Brain(LLM Wiki)](wiki/index.md)에 기록합니다. 코드를 바꿀 때 관련 위키 문서도 함께 갱신합니다. [운영 규칙](AGENTS.md#llm-wiki-운영-규칙)
+개발 이력, 설계 결정, 개발 중 발견한 함정과 남은 검증은 [프로젝트 Second Brain(LLM Wiki)](llm-wiki/wiki/index.md)에 기록합니다. 코드를 바꿀 때 관련 위키 문서도 함께 갱신합니다. [운영 규칙](AGENTS.md#llm-wiki-운영-규칙)
 
 ## 💬 제안과 버그 제보
 
