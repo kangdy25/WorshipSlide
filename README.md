@@ -108,6 +108,8 @@ npm run dev
 - [`src/main`](src/main) — 성경 조회, 파일 선택, PPT 내보내기, 업데이트
 - [`src/shared`](src/shared) — 슬라이드 좌표, 가사 분리, 텍스트 넘침 검사
 
+개발 이력, 설계 결정, 재현하기 어려운 문제와 남은 검증은 [프로젝트 LLM Wiki](wiki/index.md)에 기록합니다. 작업 중 발견한 내용을 남기는 기준은 [AGENTS.md](AGENTS.md#llm-wiki-운영-규칙)에 있습니다.
+
 ## 💬 제안과 버그 제보
 
 화살표가 또 숨었거나, 배경이 너무 당당하거나, 예배 직전에 꼭 필요한 기능이 떠올랐다면 알려주세요. 문제를 제보할 때 앱 버전, Windows 버전, **성경/찬양**, **16:9/24:9**, 재현 순서를 함께 적어주시면 확인하기 좋습니다. [GitHub Issues](https://github.com/kangdy25/WorshipSlide/issues)

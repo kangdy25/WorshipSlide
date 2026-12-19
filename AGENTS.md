@@ -55,6 +55,15 @@ These are observations, **not permission to assume the checkout has not changed*
 - After implementing and verifying a requested change, commit the scoped files and push to the corresponding remote branch. Follow the repository convention `<emoji> [Type] <summary>` with a concise Korean summary, for example `🐛 [Fix] 찬양 저장 후 입력 복구`. Use `🚀 [Release] WorshipSlide <version> <summary>` for a release commit.
 - Check remote CI after pushing. Create a tag and publish release assets only when the user requests a release.
 
+## LLM Wiki 운영 규칙
+
+- 작업을 시작하면 [위키 인덱스](wiki/index.md)와 관련 주제, [할 일](wiki/tasks.md), [로그](wiki/log.md)의 최근 항목을 읽는다. 현재 동작과 검증 여부는 관련 코드, 테스트 결과, 커밋 또는 사용자 결정으로 확인한다.
+- 작업을 마치거나 인계하기 전에 재사용할 가치가 있는 완료 작업, 제약, 결정과 이유, 검증 결과, 남은 할 일, 디버깅 중 발견한 함정을 관련 위키 문서에 반영한다. 실패하거나 중단된 작업에서 배운 내용과 다음 단계도 남긴다. 코드 변경 없이 얻은 조사 결과에도 적용한다. 관련 위키 변경은 같은 작업의 커밋에 포함한다.
+- 발견한 함정은 증상, 발생 조건, 확인된 원인, 해결·회피 방법, 재발 확인 방법을 아는 범위에서 기록한다. 결정은 이유와 적용 범위를 남긴다. 할 일은 현재 상태, 차단 요인과 완료 조건을 적는다. 검증에는 실제 명령과 결과를 기록하고 수동 확인 대기와 추정을 구분한다.
+- [원본 자료 목록](wiki/sources.md)에 기존 저장소 파일, 버전·커밋, 외부 URL 등 근거를 연결한다. 위키에 자료를 반영하는 과정에서 원본은 보존한다. 토큰, 개인정보, 비공개 대화 전문, 배포 권한이 없는 콘텐츠는 위키에 기록하지 않는다.
+- 새 자료나 결론은 관련 기존 문서에 통합하고, 새 페이지가 생기면 인덱스와 상호 링크를 갱신한다. 근거가 충돌하면 출처와 미확인 사항을 적고, 후속 결정으로 대체된 내용은 연결한다. 프로젝트 질문에 답할 때 관련 위키와 원본을 확인하고 재사용할 발견을 환류한다.
+- 의미 있는 변경은 [로그](wiki/log.md) 맨 끝에 `## [YYYY-MM-DD] 작업 유형 | 제목` 형식으로 추가한다. 영향받은 문서와 검증 결과를 연결한다. 전달 전 상대 링크, 인덱스 누락, 상충하거나 오래된 설명을 점검한다. 단순 조회나 일회성 출력은 기록을 생략할 수 있다.
+
 ## Required UI architecture
 
 - `HomePage`: two accessible options, BibleSlide and LyricsSlide, matching existing design language.
