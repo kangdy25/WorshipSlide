@@ -1,161 +1,57 @@
-# AGENTS.md — WorshipSlide Repository
+# AGENTS.md — WorshipSlide
 
-## Mission
+## 목적과 우선순위
 
-This repository is the existing BibleSlide Electron application, evolving into **WorshipSlide v2.0.0**. The product is **one desktop application with two independent PowerPoint generators**:
+WorshipSlide는 예배 봉사자가 성경 구절과 찬양 가사로 편집 가능한 PowerPoint를 만드는 데스크톱 앱이다. 기존 성경 기능과 사용자 경험을 우선 보호하고, 읽기 쉬운 출력과 정확한 화면 비율, 단순한 사용 흐름, 작은 검증 가능한 변경, 기존 화면과의 일관성을 차례로 고려한다. 우선순위가 충돌하면 기존 동작을 바꾸기 전에 영향과 절충안을 설명한다. 현재 제품 범위와 제약은 [기능·출력 명세](llm-wiki/wiki/specifications.md)를 따른다.
 
-1. **BibleSlide** — preserve the existing Bible verse slide generator and its UI/behavior.
-2. **LyricsSlide** — add a separate song-lyrics slide generator inside the same application.
+## 작업 절차
 
-The home screen offers **성경 (BibleSlide)** and **찬양 (LyricsSlide)**. Each workflow independently exports its own editable `.pptx`. There is **no unified worship queue, mixed deck, live presentation controller, OBS integration, cloud backend, or separate LyricsSlide installer**.
+1. 요청과 완료 조건을 파악한다. `git status`로 사용자 변경을 확인한다.
+2. [Wiki 인덱스](llm-wiki/wiki/index.md), 관련 문서, [할 일](llm-wiki/wiki/tasks.md), 최근 [로그](llm-wiki/wiki/log.md)를 읽는다. 현재 [프로젝트 설정](package.json), 구현, 호출부와 테스트에서 실제 동작과 변경 영향을 확인한다.
+3. 작업 규모에 맞게 계획하고, 구현 전에 관련 테스트를 읽거나 실행해 기준을 잡는다. 범위 내에서 최소한으로 변경한다.
+4. 변경과 관련된 회귀를 검증하고, Wiki를 동기화한 뒤 diff와 링크를 검토한다.
+5. [Git 및 배포](#git-및-배포) 절차를 따르고 결과를 보고한다.
 
-## Priority order
+문서 수정처럼 영향이 작은 작업은 위험에 맞춰 계획과 검증 범위를 줄여도 된다. 변경 검토와 결과 보고는 완료한다.
 
-1. No regression in existing BibleSlide functionality or UI.
-2. Correct, readable PPTX output and faithful aspect ratios.
-3. Simple workflow suitable for volunteer church operators.
-4. Minimal, well-tested code changes and maintainability.
-5. Visual consistency with the existing application.
+## 코드와 아키텍처
 
-If an instruction conflicts with these priorities, stop and explain the trade-off before changing existing behavior.
+- 성경과 찬양의 상태, 설정, 파싱 및 내보내기 경로를 독립적으로 유지한다. 공통 처리가 필요한 부분만 공유한다. [프로젝트 구조](llm-wiki/wiki/architecture.md)
+- 기존 UI 구성 요소와 스타일을 재사용하고, 목적에 충분한 단순한 구조를 유지한다. 관련 없는 리팩토링과 불필요한 의존성 추가를 피하고 기존 패키지 관리자와 잠금 파일을 따른다.
+- 타입이나 함수 계약을 바꾸기 전에 호출부와 테스트를 확인한다. TypeScript 계약과 런타임 동작을 일치시키고, 좌표 공식이나 호환성 제약의 이유가 코드에서 분명하지 않으면 짧은 주석을 남긴다.
+- PPT는 편집 가능한 텍스트와 의도한 비율을 보존한다. 미리보기와 출력은 공유 좌표를 사용한다. [PPT 출력 규격](llm-wiki/wiki/specifications.md#ppt-출력-규격)
+- UI 문자열과 사용자에게 전달하는 진행·결과 보고는 한국어로 작성한다.
 
-## Confirmed baseline (verify against current checkout)
+## 사용자 데이터와 호환성
 
-At planning time, `package.json` reported Electron 37, React 19, TypeScript, PptxGenJS 3.12, electron-vite, Vitest, electron-builder, app version `1.3.1`. Existing relevant files included:
+- 사용자 변경을 덮어쓰거나 파괴적인 작업을 하지 않는다. 기존 데이터·설정, 성경 입력·역본·파싱, 글자 설정, UI 흐름과 출력 의미를 보호한다.
+- 기존 PPT 동작과 데이터 형식의 호환성을 검토한다. 레거시 출력의 호환성이나 기본값을 바꾸기 전에 승인받고, 실제 PPTX 치수와 동작은 [레거시 기준](llm-wiki/wiki/pitfalls.md#같은-169라도-파일의-실제-크기가-다르다)과 비교한다.
+- `build.appId`, 배포 대상, 설치 프로그램 식별자, 업데이트·서명 동작, 릴리스 워크플로는 유지한다. 변경이 필요하면 기존 설치·데이터·업데이트 영향을 조사하고 명시적으로 승인받는다. 식별자와 패키징 설정은 [package.json](package.json)을 확인한다.
 
-- `src/renderer/App.tsx` — renders existing `Header`, `Sidebar`, `Content`.
-- `src/renderer/ui/` — existing BibleSlide interface; preserve as far as possible.
-- `src/renderer/contexts/UserSettingsContext.tsx` — Bible-only settings.
-- `src/renderer/hooks/usePPTGenerator.ts` — existing generation flow; inspect before edits.
-- `src/main/utils/generatePPT.ts` — existing Bible PPT generator.
-- `src/main/utils/parseVerse.ts` — Bible parsing; preserve semantics.
-- `src/main/ipc/pptHandler.ts` — `generate-slide` IPC handler.
-- `src/preload/index.ts` — renderer-to-main `contextBridge` API.
-- `src/main/index.ts` — window creation and IPC registration.
-- `src/main/services/updater.ts` — update behavior.
+## Electron 보안
 
-These are observations, **not permission to assume the checkout has not changed**. Read files before modifying them.
+- 파일 접근, 파일 대화상자, PPT 쓰기는 메인 프로세스에서 처리한다. 렌더러에는 `contextBridge`로 필요한 기능만 노출한다. 범용 `ipcRenderer`, 임의 파일 접근, 셸 실행, 제한 없는 IPC를 노출하지 않는다.
+- IPC 경계에서 입력 타입·길이, 확장자, 이미지·미디어 형식과 크기, 사용자 선택 경로를 런타임에 검증한다. 저장 취소는 정상 결과로 처리하고 예측 가능한 타입으로 반환한다. [IPC 계약](llm-wiki/wiki/architecture.md#ipc-계약)
+- 기존 보안 경계나 업데이트 서명 검증을 약화하지 않는다. 원격 콘텐츠, 분석·텔레메트리, 로그인, 별도 네트워크 요구사항을 도입하지 않는다.
 
-### Legacy aspect ratio warning
+## 테스트와 검증
 
-Measure the generated file's actual slide size against the [legacy PPTX baseline](llm-wiki/wiki/pitfalls.md#같은-169라도-파일의-실제-크기가-다르다) and preserve its behavior until the user approves any migration. See [Slide specifications](#slide-specifications) for the current default.
+- 현재 [스크립트](package.json)와 [검증 기준](llm-wiki/wiki/verification.md)을 확인한다. 변경 경로의 테스트를 실행하고 성경과 찬양에 공통 영향이 있으면 양쪽 회귀를 확인한다. 전체 패키징이 불가능하면 가능한 빌드 단계를 검증한다.
+- 자동 검증과 PowerPoint·LED·설치 업데이트 등 실제 환경 검증을 구분한다. 미실행·실패·제약을 명시한다. 테스트·빌드에 사용한 명령과 실제 결과만 보고한다.
 
-## Immutable compatibility constraints
+## Git 및 배포
 
-- Keep electron-builder `build.appId` exactly `com.kangdy25.bibleslide`.
-- Keep GitHub publish destination `kangdy25/WorshipSlide` unless explicitly authorized.
-- Preserve existing Bible parsing, Bible versions, input conventions, typography settings, and PPT output semantics.
-- Preserve existing UI layout and styling except for the smallest necessary navigation and aspect controls.
-- Do not change auto-updater identity, signing behavior, installer identity, or release workflow without investigation and explicit approval.
-- Do not overwrite user changes, rewrite history, force push, or introduce unrelated refactors. Publish releases only when authorized.
-- Do not rename or move the existing repository as a prerequisite.
-
-## Commits and delivery
-
-- After implementing and verifying a requested change, commit the scoped files and push to the corresponding remote branch. Follow the repository convention `<emoji> [Type] <summary>` with a concise Korean summary, for example `🐛 [Fix] 찬양 저장 후 입력 복구`. Use `🚀 [Release] WorshipSlide <version> <summary>` for a release commit.
-- Check remote CI after pushing. Create a tag and publish release assets only when the user requests a release.
+- 검증한 범위의 파일만 커밋하고 대응하는 원격 브랜치에 푸시한 뒤 CI 결과를 확인한다. 사용자 변경과 기존 이력을 보호하고 강제 푸시하거나 저장소를 임의로 이름 변경·이동하지 않는다.
+- 커밋 제목은 `<emoji> [Type] <한국어 요약>`을 사용한다. 릴리스 커밋은 `🚀 [Release] WorshipSlide <version> <요약>`을 사용한다.
+- 명시적 요청 없이 버전을 변경하거나 태그를 생성하거나 릴리스와 설치 자산을 게시하지 않는다.
 
 ## LLM Wiki 운영 규칙
 
-- 이 저장소의 Second Brain은 [LLM Wiki](llm-wiki/wiki/index.md)다. **코드를 변경하는 작업은 영향을 받는 위키 문서까지 함께 갱신해야 완료된다.** 코드와 문서 변경을 같은 커밋에 포함한다.
-- 규칙을 추가하거나 변경하기 전에 이 문서와 [위키 인덱스](llm-wiki/wiki/index.md)에서 같은 규칙을 찾는다. 기존 규칙이 있으면 그 본문을 고치고 다른 곳에서는 그 위치에 링크한다. 같은 주제에 서로 다른 지침이나 요구사항과 구현의 차이가 있으면 사용자에게 확인하고, 답을 받기 전까지 그 항목의 기준을 바꾸지 않는다.
-- 작업을 시작하면 [위키 인덱스](llm-wiki/wiki/index.md)와 관련 주제, [할 일](llm-wiki/wiki/tasks.md), [로그](llm-wiki/wiki/log.md)의 최근 항목을 읽는다. 현재 동작과 검증 여부는 관련 코드, 테스트 결과, 커밋 또는 사용자 결정으로 확인한다.
-- 코드 변경 전후의 차이를 기준으로 위키의 현재 동작, 데이터·IPC 계약, 기본값, 파일 경로, 출력 형식, 오류 처리, 검증 방법 중 영향을 받은 설명을 고친다. 기존 페이지에서 다루지 않는 동작을 추가했다면 적절한 페이지에 설명과 코드·테스트 링크를 넣는다. 주제 문서의 설명도 갱신하고 로그에 작업을 연결한다.
-- 작업을 마치거나 인계하기 전에 재사용할 가치가 있는 완료 작업, 제약, 결정과 이유, 검증 결과, 남은 할 일, 디버깅 중 발견한 함정을 관련 위키 문서에 반영한다. 실패하거나 중단된 작업에서 배운 내용과 다음 단계도 남긴다. 코드 변경 없이 얻은 조사 결과에도 적용한다.
-- 발견한 함정은 증상, 발생 조건, 확인된 원인, 해결·회피 방법, 재발 확인 방법을 아는 범위에서 기록한다. 결정은 이유와 적용 범위를 남긴다. 할 일은 현재 상태, 차단 요인과 완료 조건을 적는다. 검증에는 실제 명령과 결과를 기록하고 수동 확인 대기와 추정을 구분한다.
-- `llm-wiki/raw/`에 보관 가능한 원본 자료를 두고 [원본 목록](llm-wiki/raw/README.md)에 경로와 출처를 기록한다. 저장소 코드·테스트·Git 기록과 외부 문서는 원래 위치에 연결한다. 자료를 반영할 때는 원본을 보존하고 요약과 해석을 `llm-wiki/wiki/`에 작성한다. 토큰, 개인정보, 비공개 대화 전문, 배포 권한이 없는 콘텐츠는 위키에 기록하지 않는다.
-- 새 자료나 결론은 관련 기존 문서에 통합하고, 새 페이지가 생기면 인덱스와 상호 링크를 갱신한다. 근거가 충돌하면 출처와 미확인 사항을 적고, 후속 결정으로 대체된 내용은 연결한다. 프로젝트 질문에 답할 때 관련 위키와 원본을 확인하고 재사용할 발견을 환류한다.
-- 의미 있는 변경은 [로그](llm-wiki/wiki/log.md) 맨 끝에 `## [YYYY-MM-DD] 작업 유형 | 제목` 형식으로 추가한다. 영향받은 문서와 검증 결과를 연결한다. 전달 전 상대 링크, 인덱스 누락, 상충하거나 오래된 설명을 점검한다. 단순 조회나 일회성 출력은 기록을 생략할 수 있다.
-- 커밋 전에 코드 diff와 위키의 관련 설명을 대조한다. 동작이나 위키에서 설명하는 구현이 그대로인 서식 정리 등의 작업은 문서 영향이 없음을 확인하면 된다. 위키의 현재 동작 설명과 코드가 어긋나면 코드·테스트에 근거해 설명을 바로잡고, 요구사항과 구현의 차이가 남으면 [할 일](llm-wiki/wiki/tasks.md)에 기록한다.
+- 정책은 이 문서, 제품·기술 명세는 [Wiki](llm-wiki/wiki/index.md), 버전·의존성·스크립트·패키징은 [프로젝트 설정](package.json)에서 관리한다. 기존 규칙은 정본을 고치고 다른 문서는 링크한다. 지침끼리 또는 요구사항과 구현이 충돌하면 근거를 기록하고 사용자 확인 전까지 기준을 바꾸지 않는다.
+- 코드 변경으로 달라진 동작·계약·기본값·경로·출력·검증 방법은 같은 커밋에서 관련 Wiki 문서에 반영한다. 커밋 전에 diff와 설명을 대조한다. 의미 있는 결정과 이유, 검증, 함정과 재발 확인법, 미완료 작업과 차단 요인을 작업 종료나 인계 전에 남긴다. 조사만 한 작업이나 실패한 작업의 재사용 가능한 결과도 기록한다.
+- 보관 가능한 원본은 [raw](llm-wiki/raw/README.md)에 두고 코드·테스트·외부 원본은 출처로 연결한다. 비밀값, 개인정보, 비공개 대화 전문, 배포 권한이 없는 자료를 기록하지 않는다. 새 페이지는 인덱스와 관련 문서에서 링크한다.
+- 의미 있는 작업은 [로그](llm-wiki/wiki/log.md) 끝에 `## [YYYY-MM-DD] 작업 유형 | 제목`으로 추가한다. 관련 문서·근거·검증을 연결하고 전달 전에 상대 링크, 인덱스와 오래된 설명을 점검한다.
 
-## Required UI architecture
+## 완료와 보고
 
-- `HomePage`: two accessible options, BibleSlide and LyricsSlide, matching existing design language.
-- `BiblePage`: reuse existing components; add only unobtrusive back-to-home navigation and approved output-format controls.
-- `LyricsPage`: follow the [Lyrics workflow rules](#lyrics-workflow-rules).
-- Simple React state routing is preferred over a new routing dependency if sufficient.
-- Bible and Lyrics states/settings must be separate. Do not force lyrics into `UserSettingsContext` or the Bible verse parser.
-- Maintain usable layout in the current 1020×720 non-resizable window, unless a change is justified and approved.
-
-## Slide specifications
-
-BibleSlide and LyricsSlide default to 24:9 (`led`). BibleSlide's `legacy` format remains available through its compatibility path.
-
-| Mode | Slide size | Content |
-| --- | --- | --- |
-| Bible legacy | [Measured legacy dimensions](llm-wiki/wiki/pitfalls.md#같은-169라도-파일의-실제-크기가-다르다) | Preserve original output |
-| Bible 16:9 | 13.333333 × 7.5 in | Approved 16:9 Bible layout |
-| Bible 24:9 | 20 × 7.5 in | Identical Scripture on left and right in the same reading direction. Keep the 5 in gap between the panels clear of Scripture and extend the selected background through the gap. |
-| Lyrics 16:9 | 13.333333 × 7.5 in | Background full slide; editable lyrics with adjustable position |
-| Lyrics 24:9 | 20 × 7.5 in | Background full slide; adjustable lyrics within slide boundaries |
-
-For 24:9, the central 16:9 safe region spans approximately x=3.333333 to 16.666667 inches. Use one lyrics text box, which may extend beyond this region while staying inside the slide.
-
-Use explicit PptxGenJS layout definitions. Centralize dimensions and coordinate calculations. Do not stretch a 16:9 slide to 24:9 or reuse legacy fixed-position decorations without recalculation. Keep text as editable PowerPoint text boxes. Preserve image aspect ratios with cover/crop and avoid text overflow/clipping.
-
-## Lyrics workflow rules
-
-- Use the multiline full-lyrics editor as the single source of truth. Derive slides from one or more blank or whitespace-only lines. Normalize CRLF/LF and preserve single newlines within a slide.
-- Provide per-slide preview navigation. Make edits, additions, removals, and changes to slide order in the full-lyrics editor.
-- Show overflow/legibility warnings rather than silently truncating or arbitrarily shrinking text.
-- Allow song title, background settings, font family, size, weight, line spacing, and aspect ratio. Render the lyrics in white with center-aligned text and let users move the lyrics text box on both axes.
-- The preview reflects the selected ratio and output layout.
-- Output independent `.pptx` with editable text, correct slide order, safe filename, and proper cancellation/error feedback.
-- Do not bundle third-party copyrighted lyrics or website photos without permission. Reference visual approach only: `https://kangdy25.tistory.com/182`, `https://kangdy25.tistory.com/181`.
-
-## Electron and security rules
-
-- Keep filesystem access, file dialogs, and PPT writing in Electron main; renderer communicates through narrowly scoped preload `contextBridge` APIs.
-- Do not expose generic `ipcRenderer`, arbitrary filesystem access, shell execution, or unrestricted IPC channels to renderer.
-- Validate IPC payloads at runtime, including lengths, types, file extensions, image format/size, and user-selected paths.
-- Do not introduce remote content, analytics, telemetry, login, or network requirements.
-- Do not weaken existing security or auto-update signature checks.
-- Handle save cancellation as a normal outcome. Use predictable typed success/failure results.
-
-## Coding discipline
-
-- Prefer minimal diffs. Read call sites and tests before changing a function signature.
-- Reuse existing UI and style primitives; avoid wholesale UI redesign or new component frameworks.
-- Introduce shared helpers only for genuinely shared behavior (slide dimensions, safe filenames, image fit, result types).
-- Keep Bible generation and Lyrics generation logically independent.
-- Use TypeScript types for renderer/preload/main contracts and runtime validation at IPC boundaries.
-- Do not install dependencies unless needed and justified. Respect existing package manager and lockfile.
-- Do not modify unrelated code or run destructive commands on user files.
-- Use Korean for UI strings and user-facing progress summaries; code names may remain English.
-- Add concise comments for non-obvious coordinate formulas and compatibility constraints.
-
-## Tests and verification
-
-Before coding, run/inspect the current tests and capture a baseline. Use the project's actual scripts (e.g. `npm run test:run`, `npm run build` only after checking package manager and environment). If full packaging is unavailable, run the build stages possible and report limitations.
-
-**Must test:**
-- Existing Bible inputs, versions, settings, generated slide count, save/cancel/error flows, and unchanged legacy output.
-- Navigation home ↔ Bible and home ↔ Lyrics; separate state/settings.
-- Lyrics parser: LF, CRLF, blank lines, multiple blank lines, leading/trailing blanks, empty input, Unicode, repeated chorus.
-- Lyrics full-text edits, derived preview order, and matching export order.
-- PPTX file dimensions by inspecting `ppt/presentation.xml` `p:sldSz` (or equivalent), slide count, text nodes, image relationships.
-- Bible 24:9 panel placement and background coverage per the [slide specifications](#slide-specifications).
-- Lyrics 24:9 respects its adjustable text bounds, full-slide background, and no left/right lyric copies.
-- 16:9 lyrics, image cover without distortion, long-line overflow warning, invalid images, cancellation.
-- PPT text remains editable (not flattened to images).
-- Windows PowerPoint and real 5120×1920 LED/OBS cropping are **manual acceptance checks**; do not claim completion without actual access.
-- Existing 1.3.1 → 2.0.0 installer/updater compatibility must be investigated before release.
-
-## Phased workflow
-
-0. **Audit**: inspect repository, `git status`, current AGENTS instructions, baseline tests, actual legacy slide dimensions, and compatibility risks. Report plan and blockers.
-1. **Navigation**: add HomePage, BiblePage wrapper, LyricsPage shell; preserve Bible UI. Verify regression.
-2. **Bible 24:9**: verify the [slide specifications](#slide-specifications) and legacy output.
-3. **Lyrics**: verify the [Lyrics workflow](#lyrics-workflow-rules), independent PPT generator, and IPC.
-4. **QA/release readiness**: automated tests, manual validation checklist, branding/updater analysis; version bump/release only with approval.
-
-At the end of each phase, report changed files, observed behavior, exact commands/results, remaining failures, risks, and next phase. Do not claim unrun tests passed. Stop for approval before changing legacy output defaults, release identity, or publishing.
-
-## Definition of done
-
-- Home offers two independent functions.
-- Existing BibleSlide is recognizably the same UI and its prior workflows remain functional.
-- Bible and Lyrics output meet the [slide specifications](#slide-specifications).
-- Lyrics editing, preview, and export meet the [Lyrics workflow rules](#lyrics-workflow-rules).
-- No mixed worship queue or extraneous features exist.
-- Tests and build outcomes are documented; release compatibility risks are resolved or clearly marked pending.
+요청한 범위를 충족하고, 기존 동작과 호환성을 검증했으며, 영향을 받은 문서를 갱신했는지 확인한다. 변경 파일과 핵심 결과, 실제 검증 명령 및 결과, 남은 위험·미검증 사항과 필요한 사용자 결정, 커밋·푸시·CI 상태를 보고한다.

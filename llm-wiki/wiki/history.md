@@ -2,6 +2,8 @@
 
 태그와 커밋에서 확인한 변경입니다. 현재 코드 경로는 [프로젝트 구조](architecture.md), 실기기 검증 상태는 [할 일](tasks.md)에 있습니다.
 
+v2.0.0 전환 계획은 기존 앱 감사, 홈·화면 분리, 성경 24:9, 찬양 생성, QA·배포 검토 순서였습니다. 처음 계획의 파일 경로와 의존성 버전, 단계별 요구사항은 [당시 지침 기록](../raw/README.md)에 보존합니다. 자동화와 실환경 검증의 실제 상태는 아래 출시 이력 및 [검증 기록](log.md)과 함께 봅니다.
+
 | 시점 | 변경 |
 | --- | --- |
 | BibleSlide v1.x | 성경 PPT 전용 앱에 macOS 지원, KoPub 글꼴명 분기, GitHub Releases 업데이트가 추가됐습니다. v1.3.1 시기에 Vitest 기반 회귀 테스트를 보강했고 이어 장 전체 생성·구절 복사·입력 포커스 수정이 들어왔습니다. [v1.1.0](https://github.com/kangdy25/WorshipSlide/tree/v1.1.0) · [v1.3.1](https://github.com/kangdy25/WorshipSlide/tree/v1.3.1) · [장 전체·복사](https://github.com/kangdy25/WorshipSlide/commit/ea67943) |

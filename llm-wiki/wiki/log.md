@@ -25,5 +25,18 @@
 
 ## [2026-12-19] 결정 | 성경 출력과 찬양 편집 기준 확정
 
-- 사용자가 확인한 네 가지 기준을 [성경 출력 규격](../../AGENTS.md#slide-specifications)과 [찬양 워크플로](../../AGENTS.md#lyrics-workflow-rules)에 반영했습니다. [설계 결정](decisions.md)은 해당 규칙을 링크하며, 확인이 끝난 항목은 [할 일](tasks.md)에서 제거했습니다.
+- 사용자가 확인한 네 가지 기준을 당시 `AGENTS.md`에 반영했습니다. 현행 규칙은 [성경 출력 규격](specifications.md#ppt-출력-규격)과 [찬양 워크플로](specifications.md#찬양-워크플로)에 있습니다. [설계 결정](decisions.md)은 해당 규칙을 링크하며, 확인이 끝난 항목은 [할 일](tasks.md)에서 제거했습니다.
 - 문서 변경입니다. `npm run test:run` 19개 파일·111개 테스트 통과. Markdown 상대 링크와 `git diff --check`를 확인했습니다.
+
+## [2026-12-20] 문서 | 장기 에이전트 지침으로 개정
+
+| 기존 지침의 성격 | 개정 결과 |
+| --- | --- |
+| 영구 원칙 | 제품 목적, 회귀 방지, 사용자 데이터·호환성, 보안·IPC, 최소 변경, 한국어, Git·배포 및 Wiki 운영 규칙을 [AGENTS.md](../../AGENTS.md)에 유지했습니다. |
+| 완료된 개발 단계 | v2.0.0용 Phase 0–4와 기능별 완료 조건을 일반 작업 절차와 완료 기준으로 대체했습니다. 전환 계획의 근거는 [개발 이력](history.md)과 [이전 지침 원본](../raw/README.md)에 남겼습니다. |
+| 오래된 기준 정보 | v1.3.1 시점의 버전·의존성·경로를 작업 지침에서 제거했습니다. [package.json](../../package.json), 실행 코드와 현재 체크아웃을 먼저 확인하도록 했습니다. |
+| 제품·기술 상세 | [기능과 PPT 출력](specifications.md), [데이터·IPC 계약](architecture.md#ipc-계약), [자동·수동 검증 기준](verification.md)을 정본으로 지정했습니다. 기존 사용자 합의 네 건과 실환경 인수 검증 범위를 유지했습니다. |
+| 중복·차이 | 위키 중복 설명과 예전 제목을 가리키던 링크를 정본으로 연결했습니다. 역본 생략 동작과 Electron·Windows 업데이트의 기존 설정을 [함정](pitfalls.md)에 근거와 함께 기록하고, 검증이 남은 항목은 [할 일](tasks.md)에 유지했습니다. |
+
+- `npm run test:run` 19개 파일·111개 테스트 통과. `./node_modules/.bin/tsc --noEmit --incremental false` 통과. 이 변경은 문서에 한정되며 Windows PowerPoint·LED/OBS·설치 업데이트를 직접 검증하지 않았습니다.
+- `AGENTS.md`는 161 → 57줄, 15,038 → 7,024바이트입니다. `tiktoken`의 `o200k_base` 기준 3,307 → 1,740토큰으로 약 47% 감소했습니다.

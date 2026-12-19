@@ -4,7 +4,9 @@ WorshipSlide의 코드와 개발 이력을 연결한 Second Brain입니다. 첫 
 
 | 문서 | 내용 |
 | --- | --- |
-| [프로젝트 구조](architecture.md) | 화면 상태, IPC와 PPT 생성 경로 |
+| [기능과 PPT 출력 명세](specifications.md) | 제품 범위, UI, 성경·찬양 흐름, 비율·치수·좌표 |
+| [프로젝트 구조](architecture.md) | 화면 상태, 데이터·IPC 계약과 PPT 생성 경로 |
+| [검증 기준](verification.md) | 자동 회귀 검증과 PowerPoint·LED·설치 업데이트 수동 검증 |
 | [개발 이력](history.md) | BibleSlide에서 WorshipSlide v2.3.1까지의 주요 변경 |
 | [설계 결정](decisions.md) | 출력 기본값, 레이아웃 구현과 설치 데이터 호환성 |
 | [개발 중 발견한 함정](pitfalls.md) | 발생 조건, 원인, 작업 시 확인할 테스트 |

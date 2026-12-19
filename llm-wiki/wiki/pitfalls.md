@@ -2,7 +2,11 @@
 
 ## 같은 16:9라도 파일의 실제 크기가 다르다
 
-레거시는 PptxGenJS의 암묵적인 기본 레이아웃으로 생성됩니다. `ppt/presentation.xml`의 `p:sldSz`는 `9144000 × 5143500` EMU로, 10×5.625 in입니다. 패키지 갱신이나 출력 경로 공통화 시 [현재 16:9 출력 규격](../../AGENTS.md#slide-specifications)과 레거시의 실제 치수, 선 장식, 절당 텍스트 상자를 함께 확인합니다. [레거시 회귀 테스트](../../src/main/utils/generatePPT.output.test.ts) · [신규 비율 테스트](../../src/main/utils/newSlideFormats.test.ts)
+레거시는 PptxGenJS의 암묵적인 기본 레이아웃으로 생성됩니다. `ppt/presentation.xml`의 `p:sldSz`는 `9144000 × 5143500` EMU로, 10×5.625 in입니다. 패키지 갱신이나 출력 경로 공통화 시 [현재 16:9 출력 규격](specifications.md#ppt-출력-규격)과 레거시의 실제 치수, 선 장식, 절당 텍스트 상자를 함께 확인합니다. [레거시 회귀 테스트](../../src/main/utils/generatePPT.output.test.ts) · [신규 비율 테스트](../../src/main/utils/newSlideFormats.test.ts)
+
+## 성경 역본 생략 경로와 파서의 기대값
+
+Preload와 메인 핸들러의 `fetch-verse` 역본 생략값은 `GAE`입니다. 실제 파서는 `개역개정` 같은 표시 이름을 데이터 키로 변환하므로 `GAE`를 받으면 역본 오류를 반환하고 IPC는 이를 오류 문자열 배열로 변환합니다. 정상 화면과 타입 계약은 역본을 명시합니다. IPC 단위 테스트는 파서를 모킹하므로 생략값이 실제 파서에서 처리되는지는 보장하지 않습니다. 계약을 논의할 때 확인할 항목은 [할 일](tasks.md)에 있습니다. [Preload](../../src/preload/index.ts) · [조회 핸들러](../../src/main/ipc/verseHandler.ts) · [실제 파서](../../src/main/utils/parseVerse.ts) · [IPC 테스트](../../src/main/ipc/verseHandler.test.ts)
 
 ## 성경 본문의 콜론도 데이터다
 
@@ -28,3 +32,7 @@ PptxGenJS가 만든 포스터 관계 ID와 텍스트 도형 ID가 충돌할 수 
 
 - 전체 성경 JSON은 Git에 포함되지 않습니다. 개발 시 필요한 경우 README의 `cp -n src/data/bible.test.json src/data/bible.json`으로 샘플을 준비합니다. 기존 로컬 파일을 보호하고 위키에도 그 데이터를 복사하지 않습니다. [개발 방법](../../README.md#development) · [CI](../../.github/workflows/main.yml)
 - 이름만 WorshipSlide로 따라가면 기존 `bibleslide` 데이터 경로를 놓칠 수 있습니다. 패키지 앱은 `app.whenReady()` 전에 기존 경로를 고릅니다. 업데이트는 패키지 앱에서만 확인하고 확인·다운로드 오류는 이벤트에서 기록합니다. [앱 진입점](../../src/main/index.ts) · [업데이트 서비스](../../src/main/services/updater.ts) · [앱 초기화 테스트](../../src/main/index.test.ts)
+
+## Electron과 Windows 업데이트의 기존 설정
+
+현재 창은 `sandbox: false`로 생성됩니다. Windows 자동 업데이트는 기존 무서명 배포 호환을 위해 `verifyUpdateCodeSignature: false`를 명시합니다. 다른 플랫폼에는 이 재정의를 적용하지 않습니다. 이는 현재 구현의 관찰이며, 보안·검증을 더 약화하지 않는 정책과 변경 시 승인 요건은 [AGENTS.md](../../AGENTS.md#electron-보안)에 있습니다. 설치·업데이트 실제 확인 상태는 [할 일](tasks.md)에 있습니다. [창 설정](../../src/main/index.ts) · [업데이트 설정](../../src/main/services/updater.ts) · [업데이트 테스트](../../src/main/services/updater.test.ts)
