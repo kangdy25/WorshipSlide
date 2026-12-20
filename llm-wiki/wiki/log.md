@@ -47,3 +47,8 @@
 - 요청에 따라 현장 송출 장비의 수동 검증 항목을 삭제했습니다. PowerPoint와 설치 업데이트 수동 검증은 유지합니다. [검증 기준](verification.md#수동-검증)
 - Codex 작업 종료 시 변경된 코드에 대응하는 Wiki를 안내하는 읽기 전용 Stop 훅을 추가했습니다. [Wiki 종료 점검](verification.md#codex-작업-종료-시-wiki-점검)
 - `npm run test:run` 19개 파일·111개 테스트, TypeScript 검사, 임시 Git 저장소의 Stop 훅 시나리오 11건을 통과했습니다.
+
+## [2026-12-20] 변경 | WorshipSlide 프로젝트 스킬 추가
+
+- PPTX 회귀 검증, Wiki 정합성 점검, 릴리스 준비 점검을 저장소 스킬로 추가했습니다. 기존 정책과 상세 명세는 정본 링크로 참조합니다. [스킬 목록](index.md#프로젝트-스킬) · [스킬 작성 지침](../../AGENTS.md#스킬-작성)
+- `skill-creator`의 `quick_validate.py`가 세 스킬에서 통과했고, Codex 로컬 스킬 목록에서 모두 활성 상태로 확인했습니다. 기존 화면·PPTX 회귀 테스트 17개도 통과했습니다.
