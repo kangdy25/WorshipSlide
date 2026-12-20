@@ -4,13 +4,15 @@
 
 ## 제품 범위와 화면
 
-홈은 접근 가능한 성경(BibleSlide)과 찬양(LyricsSlide) 진입점을 제공한다. 두 기능은 한 데스크톱 앱에서 각각 편집 가능한 `.pptx`를 내보낸다. 통합 예배 큐, 혼합 덱, 라이브 프레젠테이션 제어, OBS 연동, 클라우드 백엔드, 별도 찬양 설치 프로그램은 현재 제품 범위 밖이다. OBS를 통한 크롭 확인은 [실환경 검증](verification.md#수동-검증)이다.
+홈은 접근 가능한 성경(BibleSlide)과 찬양(LyricsSlide) 진입점을 제공한다. 두 기능은 한 데스크톱 앱에서 각각 편집 가능한 `.pptx`를 내보낸다. 통합 예배 큐, 혼합 덱, 라이브 프레젠테이션 제어, 외부 송출 시스템 연동, 클라우드 백엔드, 별도 찬양 설치 프로그램은 현재 제품 범위 밖이다.
 
 현재 창은 1020×720 고정 크기다. 홈 전환은 React 상태를 사용하고, 성경은 기존 화면 구성 요소에 홈 이동과 출력 비율 선택을 연결한다. 성경과 찬양의 입력 및 설정을 분리한 구조는 [화면과 저장 경로](architecture.md#화면과-저장-경로)에서 확인한다. [창 설정](../../src/main/index.ts) · [내비게이션](../../src/renderer/App.tsx) · [성경 화면](../../src/renderer/pages/BiblePage.tsx)
 
 ## 성경 워크플로
 
 기존 역본, 장·절·범위 입력, 타이포그래피를 보존한다. 미리보기에서 절을 이동할 수 있고, 검색한 구절은 복사할 수 있다. 24:9와 16:9의 배치는 아래 [출력 규격](#ppt-출력-규격)을 따르며, 레거시 출력은 별도 호환 경로에 둔다. [입력 파서](../../src/main/utils/parseVerse.ts) · [성경 화면](../../src/renderer/ui/Content.tsx) · [구절 복사](../../src/renderer/hooks/usePPTGenerator.ts) · [성경 저장](../../src/main/ipc/pptHandler.ts)
+
+두 비율 모두 본문 글자 크기는 32pt로 시작한다. 글자 크기를 조절하면 해당 비율의 미리보기와 내보내기에 반영된다. [기본값](../../src/renderer/contexts/UserSettingsContext.tsx) · [크기 선택](../../src/renderer/components/TextSlider.tsx)
 
 ## 찬양 워크플로
 

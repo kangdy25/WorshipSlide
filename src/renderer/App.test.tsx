@@ -19,13 +19,13 @@ it('성경과 찬양 화면을 오가도 성경 입력과 역본을 유지한다
   const format = screen.getByRole('combobox', { name: '출력 형식' });
   expect(format).toHaveTextContent('24:9');
   const bibleSize = screen.getByRole('slider', { name: '텍스트 크기' });
-  expect(bibleSize).toHaveAttribute('aria-valuenow', '36');
+  expect(bibleSize).toHaveAttribute('aria-valuenow', '32');
   expect(bibleSize).toHaveAttribute('aria-valuemax', '60');
   fireEvent.keyDown(format, { key: 'Enter' });
   expect(screen.queryByRole('option', { name: '기존 형식' })).not.toBeInTheDocument();
   fireEvent.click(screen.getByRole('option', { name: '16:9' }));
   expect(format).toHaveTextContent('16:9');
-  expect(bibleSize).toHaveAttribute('aria-valuenow', '40');
+  expect(bibleSize).toHaveAttribute('aria-valuenow', '32');
   expect(bibleSize).toHaveAttribute('aria-valuemax', '68');
   fireEvent.keyDown(bibleSize, { key: 'ArrowRight' });
   const input = screen.getByPlaceholderText('창1:1-3');
@@ -53,7 +53,7 @@ it('성경과 찬양 화면을 오가도 성경 입력과 역본을 유지한다
   expect(screen.getByPlaceholderText('창1:1-3')).toHaveValue('시23:1');
   expect(screen.getByRole('radio', { name: 'KJV' })).toBeChecked();
   expect(screen.getByRole('combobox', { name: '출력 형식' })).toHaveTextContent('16:9');
-  expect(screen.getByRole('slider', { name: '텍스트 크기' })).toHaveAttribute('aria-valuenow', '41');
+  expect(screen.getByRole('slider', { name: '텍스트 크기' })).toHaveAttribute('aria-valuenow', '33');
 });
 
 it('전체 가사가 빈 줄로 나뉘고 각 미리보기에 같은 제목이 표시된다', () => {
@@ -260,7 +260,7 @@ it('성경은 화살표로 입력한 절을 이동하고 독립적인 배경으�
     fireEvent.keyDown(bibleBrightness, { key: 'Home' });
     fireEvent.click(screen.getByRole('button', { name: 'PPT 제작하기' }));
     await waitFor(() => expect(generateSlide).toHaveBeenCalledWith(expect.objectContaining({
-      input: '창1:1-3', background: expect.objectContaining({
+      input: '창1:1-3', textSize: 32, background: expect.objectContaining({
         background: '#000000', dimTransparency: 0, gradient: { end: '#334155', angle: 180 },
       }),
     })));

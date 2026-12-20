@@ -38,5 +38,12 @@
 | 제품·기술 상세 | [기능과 PPT 출력](specifications.md), [데이터·IPC 계약](architecture.md#ipc-계약), [자동·수동 검증 기준](verification.md)을 정본으로 지정했습니다. 기존 사용자 합의 네 건과 실환경 인수 검증 범위를 유지했습니다. |
 | 중복·차이 | 위키 중복 설명과 예전 제목을 가리키던 링크를 정본으로 연결했습니다. 역본 생략 동작과 Electron·Windows 업데이트의 기존 설정을 [함정](pitfalls.md)에 근거와 함께 기록하고, 검증이 남은 항목은 [할 일](tasks.md)에 유지했습니다. |
 
-- `npm run test:run` 19개 파일·111개 테스트 통과. `./node_modules/.bin/tsc --noEmit --incremental false` 통과. 이 변경은 문서에 한정되며 Windows PowerPoint·LED/OBS·설치 업데이트를 직접 검증하지 않았습니다.
+- `npm run test:run` 19개 파일·111개 테스트 통과. `./node_modules/.bin/tsc --noEmit --incremental false` 통과. 이 변경은 문서에 한정되며 Windows PowerPoint·설치 업데이트를 직접 검증하지 않았습니다.
 - `AGENTS.md`는 161 → 57줄, 15,038 → 7,024바이트입니다. `tiktoken`의 `o200k_base` 기준 3,307 → 1,740토큰으로 약 47% 감소했습니다.
+
+## [2026-12-20] 변경 | 성경 기본 글자 크기와 Wiki 종료 점검
+
+- 성경의 두 출력 비율이 32pt로 시작하도록 변경했습니다. 사용자가 비율별로 조절하는 범위와 찬양 글자 설정은 유지했습니다. [성경 워크플로](specifications.md#성경-워크플로)
+- 요청에 따라 현장 송출 장비의 수동 검증 항목을 삭제했습니다. PowerPoint와 설치 업데이트 수동 검증은 유지합니다. [검증 기준](verification.md#수동-검증)
+- Codex 작업 종료 시 변경된 코드에 대응하는 Wiki를 안내하는 읽기 전용 Stop 훅을 추가했습니다. [Wiki 종료 점검](verification.md#codex-작업-종료-시-wiki-점검)
+- `npm run test:run` 19개 파일·111개 테스트, TypeScript 검사, 임시 Git 저장소의 Stop 훅 시나리오 11건을 통과했습니다.

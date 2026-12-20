@@ -1,7 +1,8 @@
 import styles from './TextSlider.module.css';
 import * as Slider from '@radix-ui/react-slider';
 import useUserSettings from '../contexts/useUserSettings';
-import { defaultBibleTextSizes } from '../contexts/UserSettingsContext';
+
+const maxBibleTextSize = { wide: 68, led: 60 };
 
 interface TextValueSliderProps {
   label: string;
@@ -41,7 +42,7 @@ const TextSlider = () => {
   return (
     <div className={styles.section}>
       <TextValueSlider label="텍스트 크기" value={settings.textSizeByFormat[settings.format]}
-        min={12} max={2 * defaultBibleTextSizes[settings.format] - 12} unit="pt"
+        min={12} max={maxBibleTextSize[settings.format]} unit="pt"
         onChange={textSize => setSettings(previous => ({
           ...previous,
           textSizeByFormat: { ...previous.textSizeByFormat, [previous.format]: textSize },

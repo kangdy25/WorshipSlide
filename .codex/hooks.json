@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$(git rev-parse --show-toplevel)/.codex/hooks/check-wiki.mjs\"",
+            "timeout": 5,
+            "statusMessage": "Wiki 동기화 확인"
+          }
+        ]
+      }
+    ]
+  }
+}

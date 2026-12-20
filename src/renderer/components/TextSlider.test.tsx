@@ -43,7 +43,7 @@ describe('TextSlider 컴포넌트 테스트', () => {
 
     // 슬라이더 클릭 시 값 증가 및 텍스트 변화 확인
     fireEvent.click(sliders[0]);
-    expect(screen.getByText(/텍스트 크기: 37pt/)).toBeInTheDocument();
+    expect(screen.getByText(/텍스트 크기: 33pt/)).toBeInTheDocument();
 
     fireEvent.click(sliders[1]); // 자간: 0 -> 1
     expect(screen.getByText(/자간: 1px/)).toBeInTheDocument();
