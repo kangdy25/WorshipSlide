@@ -21,3 +21,5 @@ WorshipSlide의 코드와 개발 이력을 연결한 Second Brain입니다. 첫 
 | [`$worshipslide-pptx-regression`](../../.agents/skills/worshipslide-pptx-regression/SKILL.md) | 미리보기, 내보내기 요청, 생성 PPTX의 회귀 검증 |
 | [`$worshipslide-wiki-reconcile`](../../.agents/skills/worshipslide-wiki-reconcile/SKILL.md) | Wiki·지침·구현의 차이와 중복 정리 |
 | [`$worshipslide-release-readiness`](../../.agents/skills/worshipslide-release-readiness/SKILL.md) | 릴리스 후보의 검증 증거와 미확인 호환성 점검 |
+
+[스킬 자동 호출 평가](skill-invocation-evaluation.md)에 요청별 반복 실험과 결과를 기록합니다.
